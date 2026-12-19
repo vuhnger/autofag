@@ -52,7 +52,7 @@ class DialogSelect:
     selected: str
 
     @property
-    def needs_a_choice(self) -> bool:
+    def needs_choice(self) -> bool:
         return not self.selected
 
     def available_options(self, unavailable_labels: tuple[str, ...]) -> tuple[DialogOption, ...]:
@@ -82,7 +82,7 @@ class DialogState:
 
     @property
     def unresolved_selects(self) -> tuple[DialogSelect, ...]:
-        return tuple(item for item in self.selects if item.needs_a_choice)
+        return tuple(item for item in self.selects if item.needs_choice)
 
     def control_matching(self, labels: tuple[str, ...]) -> DialogControl | None:
         matches = [

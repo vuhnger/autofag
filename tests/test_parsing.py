@@ -81,14 +81,14 @@ def test_remaining_statuses(parsed):
     assert result.single_row_for(CourseCode("IN5070")).status is RowStatus.NO_STUDY_RIGHT
 
 
-def test_row_index_comes_from_the_button_id(parsed):
+def test_row_index_comes_from_button_id(parsed):
     _, parsed_rows = parsed
     by_code = {parsed.row.code.value: parsed.row_index for parsed in parsed_rows}
     assert by_code["IN5040"] == 4
     assert by_code["IN5060"] is None
 
 
-def test_unknown_status_text_is_not_an_exception(classifier):
+def test_unknown_status_text_is_no_exception(classifier):
     assert classifier.classify("noe helt nytt fra 2027").status is RowStatus.UNKNOWN
 
 

@@ -139,7 +139,7 @@ WATCH_CRASHED = "Overvåkingen stoppet: {reason}"
 ENROLL_NO_WAY_FORWARD = "fant ingen trygg knapp å gå videre med. Kontroller i dialogen: {labels}"
 ENROLL_TOO_MANY_STEPS = "dialogen tok mer enn {steps} steg, stoppet for sikkerhets skyld"
 
-CHANNEL_PORT_NOT_A_NUMBER = "{answer} er ikke et portnummer. Skriv bare tallet, for eksempel 587."
+CHANNEL_PORT_INVALID = "{answer} er ikke et portnummer. Skriv bare tallet, for eksempel 587."
 ENROLL_STILL_UNVERIFIED = "{detail}; emnet står som {status}, så plassen er ikke bekreftet"
 
 

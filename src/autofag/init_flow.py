@@ -247,7 +247,7 @@ class InitWizard:
             try:
                 return int(answer)
             except ValueError:
-                self._presenter.warn(nb.CHANNEL_PORT_NOT_A_NUMBER.format(answer=answer))
+                self._presenter.warn(nb.CHANNEL_PORT_INVALID.format(answer=answer))
 
     def _disable_channel(self, name: str) -> None:
         notify = self._config.notify

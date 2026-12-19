@@ -55,7 +55,7 @@ def build_watcher(harness, codes, auto_enroll=True, dry_run=False):
     return watcher, channel, watchlist
 
 
-def test_available_is_notified_before_the_enroll_outcome(config):
+def test_available_notified_before_enroll_outcome(config):
     harness = build_harness(config)
     harness.page.advance_to_takeable("IN5170")
     watcher, channel, _ = build_watcher(harness, ["IN5170"])
@@ -69,7 +69,7 @@ def test_available_is_notified_before_the_enroll_outcome(config):
     assert harness.page.enrolled == ["IN5170"]
 
 
-def test_a_course_that_is_not_takeable_is_never_enrolled(config):
+def test_untakeable_course_never_enrolled(config):
     harness = build_harness(config)
     watcher, channel, _ = build_watcher(harness, ["IN5040"])
 
@@ -90,7 +90,7 @@ def test_dry_run_notifies_but_never_confirms(config):
     assert harness.page.enrolled == []
 
 
-def test_watch_stops_when_the_student_lacks_study_rights(config):
+def test_watch_stops_without_study_rights(config):
     harness = build_harness(config)
     watcher, _, watchlist = build_watcher(harness, ["HIS2010"])
 
@@ -137,7 +137,7 @@ def test_declared_opening_time_pre_warms_before_it_opens(config):
     assert decision.tempo is TempoClass.BURST
 
 
-def test_deadline_passed_keeps_a_slow_watch_because_drops_happen(config):
+def test_deadline_passed_keeps_slow_watch(config):
     clock = FakeClock()
     entry = WatchEntry(code=CourseCode("IN5020"), name="x", last_status=RowStatus.DEADLINE_PASSED)
     decision = decide(entry, clock.now(), config.watch.tempo, config.watch.max_duration_days)
@@ -158,7 +158,7 @@ def test_second_watch_process_is_refused(config):
         raise AssertionError("expected the second watcher to be refused")
 
 
-def test_an_opening_time_is_read_as_local_time_not_utc():
+def test_opening_time_read_as_local_time():
     from autofag.init_flow import _parse_timestamp
 
     parsed = _parse_timestamp("2026-08-25 10:00")
@@ -168,7 +168,7 @@ def test_an_opening_time_is_read_as_local_time_not_utc():
     assert parsed.strftime("%H:%M") == "10:00"
 
 
-def test_an_interrupted_enroll_is_not_reported_as_a_seat(config):
+def test_interrupted_enroll_not_reported_as_seat(config):
     from autofag.models import CourseCode as Code
 
     harness = build_harness(config)
@@ -184,7 +184,7 @@ def test_an_interrupted_enroll_is_not_reported_as_a_seat(config):
     assert harness.page.enrolled == []
 
 
-def test_a_running_watch_drops_courses_removed_from_the_watchlist(config):
+def test_running_watch_drops_removed_courses(config):
     from autofag.models import CourseCode
 
     harness = build_harness(config)
@@ -239,7 +239,7 @@ def test_a_course_that_looks_open_but_is_full_never_claims_a_free_spot(config):
     assert harness.page.enrolled == []
 
 
-def test_a_real_free_spot_is_still_announced_and_taken(config):
+def test_real_free_spot_announced_and_taken(config):
     harness = build_harness(config)
     harness.page.advance_to_takeable("IN5170")
     harness.page.select_options = ("Parti 1",)

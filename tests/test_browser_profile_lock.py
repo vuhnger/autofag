@@ -26,7 +26,7 @@ def test_a_stale_lock_from_a_dead_process_is_cleared(tmp_path):
     assert not (profile / "SingletonCookie").exists()
 
 
-def test_a_live_process_keeps_its_lock_and_is_named(tmp_path):
+def test_live_process_keeps_lock_and_is_named(tmp_path):
     profile = _make_profile(tmp_path, pid=os.getpid())
 
     assert release_stale_profile_lock(profile) == os.getpid()
