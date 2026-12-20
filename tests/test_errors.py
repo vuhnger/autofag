@@ -5,7 +5,7 @@ import typer
 from autofag.errors import guarded, write_crash_log
 
 
-def test_an_unexpected_error_becomes_an_exit_not_a_traceback():
+def test_unexpected_error_becomes_exit():
     @guarded
     def boom() -> None:
         raise ValueError("uventet")
@@ -31,7 +31,7 @@ def test_ctrl_c_exits_quietly():
         raise AssertionError("expected the guard to convert the interrupt into an Exit")
 
 
-def test_a_deliberate_exit_passes_straight_through():
+def test_deliberate_exit_passes_through():
     @guarded
     def deliberate() -> None:
         raise typer.Exit(code=2)
@@ -42,7 +42,7 @@ def test_a_deliberate_exit_passes_straight_through():
         assert exit_signal.exit_code == 2
 
 
-def test_even_a_base_exception_is_caught():
+def test_base_exception_is_caught():
     @guarded
     def recursion() -> None:
         raise RecursionError("for dypt")
@@ -54,7 +54,7 @@ def test_even_a_base_exception_is_caught():
     raise AssertionError("expected the guard to catch it")
 
 
-def test_the_crash_log_records_the_traceback(tmp_path, monkeypatch):
+def test_crash_log_records_traceback(tmp_path, monkeypatch):
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path))
 
     try:

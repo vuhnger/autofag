@@ -18,7 +18,7 @@ from autofag.auth.bootstrap import (
         "Please run the following command to download new browsers: playwright install",
     ],
 )
-def test_a_missing_browser_is_recognised(reason):
+def test_missing_browser_recognised(reason):
     assert looks_like_missing_browser(reason)
 
 
@@ -26,7 +26,7 @@ def test_a_profile_lock_is_not_mistaken_for_a_missing_browser():
     assert not looks_like_missing_browser("ProcessSingleton: failed to lock the profile")
 
 
-def test_a_failed_download_says_what_to_run_by_hand(monkeypatch):
+def test_failed_download_names_manual_command(monkeypatch):
     def refuse(*args, **kwargs):
         raise OSError("nettverket er nede")
 

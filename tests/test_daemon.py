@@ -14,11 +14,11 @@ def _run_lock():
     return RunLock(session_factory, clock)
 
 
-def test_nothing_is_running_before_a_watch_starts():
+def test_nothing_running_before_watch_starts():
     assert running_watch(_run_lock()) is None
 
 
-def test_a_started_watch_is_reported_with_its_pid_and_host():
+def test_started_watch_reports_pid_and_host():
     lock = _run_lock()
     lock.acquire("run-1")
 
@@ -29,7 +29,7 @@ def test_a_started_watch_is_reported_with_its_pid_and_host():
     assert active.hostname
 
 
-def test_a_released_watch_is_no_longer_reported():
+def test_released_watch_not_reported():
     lock = _run_lock()
     lock.acquire("run-1")
     lock.release("run-1")
@@ -37,7 +37,7 @@ def test_a_released_watch_is_no_longer_reported():
     assert running_watch(lock) is None
 
 
-def test_releasing_by_pid_clears_the_run():
+def test_release_by_pid_clears_run():
     lock = _run_lock()
     lock.acquire("run-1")
 
@@ -46,16 +46,16 @@ def test_releasing_by_pid_clears_the_run():
     assert running_watch(lock) is None
 
 
-def test_stopping_a_process_that_is_already_gone_is_success():
+def test_stopping_gone_process_succeeds():
     assert stop_process(999999, FakeClock()) is True
 
 
-def test_a_dead_pid_is_not_alive():
+def test_dead_pid_not_alive():
     assert process_is_alive(999999) is False
     assert process_is_alive(os.getpid()) is True
 
 
-def test_re_acquiring_the_same_run_is_allowed():
+def test_reacquiring_same_run_allowed():
     lock = _run_lock()
     lock.acquire("run-1")
     lock.acquire("run-1")
@@ -64,7 +64,7 @@ def test_re_acquiring_the_same_run_is_allowed():
     assert active is not None
 
 
-def test_the_stale_window_outlives_the_slowest_poll():
+def test_stale_window_outlives_slowest_poll():
     from autofag.config import AppConfig
 
     config = AppConfig()

@@ -30,14 +30,14 @@ def test_select_button_without_teaching_phrase_is_not_takeable(harness):
     assert row.is_takeable is False
 
 
-def test_enroll_refuses_when_the_row_is_not_takeable(harness):
+def test_enroll_refuses_untakeable_row(harness):
     result = harness.session.enroll(CourseCode("IN5020"))
     assert result.outcome is EnrollOutcome.ABORTED
     assert "ikke ledig" in result.detail
     assert harness.page.enrolled == []
 
 
-def test_enroll_confirms_when_the_row_is_takeable(harness):
+def test_enroll_confirms_takeable_row(harness):
     harness.page.advance_to_takeable("IN5170")
     result = harness.session.enroll(CourseCode("IN5170"))
     assert result.outcome is EnrollOutcome.CONFIRMED
@@ -67,7 +67,7 @@ def test_dry_run_stops_before_confirming(harness):
     assert harness.page.enrolled == []
 
 
-def test_a_dialog_with_no_safe_way_forward_aborts(harness):
+def test_dialog_without_safe_path_aborts(harness):
     harness.page.advance_to_takeable("IN5170")
     harness.page.offer_forward = False
     result = harness.session.enroll(CourseCode("IN5170"))
@@ -76,7 +76,7 @@ def test_a_dialog_with_no_safe_way_forward_aborts(harness):
     assert harness.page.enrolled == []
 
 
-def test_a_single_option_dropdown_is_filled_in_automatically(harness):
+def test_single_option_dropdown_filled_automatically(harness):
     harness.page.advance_to_takeable("IN5170")
     harness.page.select_options = ("Parti 1",)
     result = harness.session.enroll(CourseCode("IN5170"))
@@ -84,7 +84,7 @@ def test_a_single_option_dropdown_is_filled_in_automatically(harness):
     assert harness.page.enrolled == ["IN5170"]
 
 
-def test_a_choice_defaults_to_the_first_option_and_says_so(harness):
+def test_choice_defaults_to_first_option(harness):
     harness.page.advance_to_takeable("IN5170")
     harness.page.select_options = ("Parti 1", "Parti 2")
     result = harness.session.enroll(CourseCode("IN5170"))
@@ -93,7 +93,7 @@ def test_a_choice_defaults_to_the_first_option_and_says_so(harness):
     assert harness.page.enrolled == ["IN5170"]
 
 
-def test_a_recorded_preference_resolves_the_choice(harness):
+def test_recorded_preference_resolves_choice(harness):
     harness.page.advance_to_takeable("IN5170")
     harness.page.select_options = ("Parti 1", "Parti 2")
     result = harness.session.enroll(CourseCode("IN5170"), choices={"undervisningsparti": "Parti 2"})
@@ -102,7 +102,7 @@ def test_a_recorded_preference_resolves_the_choice(harness):
     assert harness.page.enrolled == ["IN5170"]
 
 
-def test_a_multi_step_dialog_is_walked_to_the_end(harness):
+def test_multi_step_dialog_walked_to_end(harness):
     harness.page.advance_to_takeable("IN5170")
     harness.page.dialog_steps = 3
     result = harness.session.enroll(CourseCode("IN5170"))
@@ -123,7 +123,7 @@ def test_transient_failure_is_retried(config):
     assert len(result.rows) == 3
 
 
-def test_hourly_cap_stops_the_paced_page(config):
+def test_hourly_cap_stops_paced_page(config):
     config.budget.requests_per_hour = 3
     harness = build_harness(config)
     with pytest.raises(BudgetExhausted):
@@ -131,7 +131,7 @@ def test_hourly_cap_stops_the_paced_page(config):
             harness.session.search(SearchCriteria(course_code="IN5"))
 
 
-def test_a_dialog_that_names_another_course_aborts_and_says_what_it_saw(harness, monkeypatch):
+def test_dialog_naming_other_course_aborts(harness, monkeypatch):
     harness.page.advance_to_takeable("IN5170")
     from autofag.studentweb.page import DialogControl, DialogState
 
@@ -151,7 +151,7 @@ def test_a_dialog_that_names_another_course_aborts_and_says_what_it_saw(harness,
     assert harness.page.enrolled == []
 
 
-def test_a_dialog_that_never_appears_aborts_without_enrolling(harness, monkeypatch):
+def test_missing_dialog_aborts_without_enrolling(harness, monkeypatch):
     from autofag.studentweb.page import ConfirmDialogUnrecognised
 
     harness.page.advance_to_takeable("IN5170")
@@ -186,7 +186,7 @@ def test_a_back_button_is_never_treated_as_a_way_forward(config):
     assert forward.id == "c"
 
 
-def test_a_step_with_only_back_and_decline_has_no_way_forward(config):
+def test_step_with_only_back_and_decline_is_stuck(config):
     from autofag.studentweb.page import DialogControl, DialogState
 
     state = DialogState(
@@ -213,7 +213,7 @@ def test_a_full_dropdown_is_reported_as_full_not_as_a_free_spot(harness):
     assert harness.page.enrolled == []
 
 
-def test_the_spot_callback_fires_only_when_a_place_really_exists(harness):
+def test_spot_callback_fires_only_for_real_place(harness):
     harness.page.advance_to_takeable("IN5170")
     harness.page.full_select = True
     fired = []
@@ -223,7 +223,7 @@ def test_the_spot_callback_fires_only_when_a_place_really_exists(harness):
     assert fired == []
 
 
-def test_preview_reports_a_full_dropdown_instead_of_choosing_it(harness):
+def test_preview_reports_full_dropdown(harness):
     harness.page.advance_to_takeable("IN5170")
     harness.page.full_select = True
 
@@ -234,7 +234,7 @@ def test_preview_reports_a_full_dropdown_instead_of_choosing_it(harness):
     assert harness.page.enrolled == []
 
 
-def test_preview_uses_the_saved_choice_for_the_course(harness):
+def test_preview_uses_saved_course_choice(harness):
     harness.page.advance_to_takeable("IN5170")
     harness.page.select_options = ("Parti 1", "Parti 2")
 
@@ -243,7 +243,7 @@ def test_preview_uses_the_saved_choice_for_the_course(harness):
     assert "Parti 2" in harness.page.chosen_values()
 
 
-def test_the_one_free_option_among_several_full_ones_is_the_one_chosen(harness):
+def test_only_free_option_among_full_is_chosen(harness):
     harness.page.advance_to_takeable("IN5170")
     harness.page.select_options = (
         "Parti 1 Ingen ledig plass",
@@ -258,7 +258,7 @@ def test_the_one_free_option_among_several_full_ones_is_the_one_chosen(harness):
     assert harness.page.chosen_values() == ("Parti 4 Onsdag 10:15",)
 
 
-def test_a_saved_choice_is_ignored_when_that_option_is_full(harness):
+def test_saved_choice_ignored_when_option_full(harness):
     harness.page.advance_to_takeable("IN5170")
     harness.page.select_options = ("Parti 1 fullt", "Parti 2 Onsdag 10:15")
 
@@ -267,7 +267,7 @@ def test_a_saved_choice_is_ignored_when_that_option_is_full(harness):
     assert harness.page.chosen_values() == ("Parti 2 Onsdag 10:15",)
 
 
-def test_an_option_disabled_by_studentweb_is_never_chosen(harness):
+def test_disabled_option_is_never_chosen(harness):
     harness.page.advance_to_takeable("IN5170")
     harness.page.disabled_options = ("Parti 1 Onsdag 10:15",)
     harness.page.select_options = ("Parti 1 Onsdag 10:15", "Parti 2 Torsdag 12:15")

@@ -40,7 +40,7 @@ def build_wizard(harness, answers, dry_run=False, channel=None):
     return wizard, channel, presenter
 
 
-def test_wizard_searches_studentweb_and_persists_the_selection(config):
+def test_wizard_searches_studentweb_and_persists_selection(config):
     harness = build_harness(config)
     answers = ["IN5170", True, "", "", ["macos"], True, True]
     wizard, channel, presenter = build_wizard(harness, answers)
@@ -63,7 +63,7 @@ def test_wizard_finds_courses_by_name_across_faculties(config):
     assert [entry.code.value for entry in outcome.entries] == ["HIS2010"]
 
 
-def test_wizard_marks_a_takeable_course_in_the_table(config):
+def test_wizard_marks_takeable_course(config):
     harness = build_harness(config)
     harness.page.advance_to_takeable("IN5170")
     answers = ["IN5170", True, "", "", ["macos"], True, True]
@@ -109,7 +109,7 @@ class FlakyChannel(RecordingChannel):
         return result
 
 
-def test_a_failing_channel_leads_back_to_the_channel_choice(config):
+def test_failing_channel_returns_to_channel_choice(config):
     harness = build_harness(config)
     answers = ["IN5170", True, "", "", ["macos"], False, ["macos"], True, True]
     wizard, _, presenter = build_wizard(harness, answers, channel=FlakyChannel(failures=1))
@@ -141,7 +141,7 @@ def _seed(harness, codes):
     return watchlist
 
 
-def test_init_clears_the_old_watchlist_unless_you_keep_it(config):
+def test_init_clears_old_watchlist_unless_kept(config):
     harness = build_harness(config)
     watchlist = _seed(harness, ["IN5020"])
     answers = [False, "IN5170", True, "", "", ["macos"], True, True]
@@ -154,7 +154,7 @@ def test_init_clears_the_old_watchlist_unless_you_keep_it(config):
     assert any("Fjernet" in message for message in presenter.messages)
 
 
-def test_init_can_keep_the_old_watchlist(config):
+def test_init_can_keep_old_watchlist(config):
     harness = build_harness(config)
     watchlist = _seed(harness, ["IN5020"])
     answers = [True, "IN5170", True, "", "", ["macos"], True, True]

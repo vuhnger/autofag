@@ -24,7 +24,7 @@ def _legacy_database(tmp_path):
     return engine
 
 
-def test_a_new_column_is_added_to_an_existing_database(tmp_path):
+def test_new_column_added_to_existing_database(tmp_path):
     engine = _legacy_database(tmp_path)
 
     added = add_missing_columns(engine)
@@ -45,7 +45,7 @@ def test_migrating_twice_changes_nothing(tmp_path):
     assert add_missing_columns(engine) == []
 
 
-def test_a_fresh_database_needs_no_migration(tmp_path):
+def test_fresh_database_needs_no_migration(tmp_path):
     engine = create_engine(f"sqlite:///{tmp_path / 'fresh.db'}", future=True)
     Base.metadata.create_all(engine)
 
@@ -66,7 +66,7 @@ def _ledger_with_term_column(tmp_path):
     return engine
 
 
-def test_a_column_the_model_dropped_stops_blocking_inserts(tmp_path):
+def test_dropped_model_column_stops_blocking_inserts(tmp_path):
     engine = _ledger_with_term_column(tmp_path)
 
     dropped = drop_removed_columns(engine)
@@ -83,7 +83,7 @@ def test_a_column_the_model_dropped_stops_blocking_inserts(tmp_path):
         )
 
 
-def test_dropping_is_a_no_op_when_the_database_already_matches(tmp_path):
+def test_drop_is_noop_when_database_matches(tmp_path):
     engine = create_engine(f"sqlite:///{tmp_path / 'current.db'}", future=True)
     Base.metadata.create_all(engine)
 

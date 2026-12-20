@@ -38,7 +38,7 @@ def available(code: str) -> Notification:
     )
 
 
-def test_a_dead_channel_never_blocks_the_healthy_ones():
+def test_dead_channel_never_blocks_healthy_ones():
     dead = RecordingChannel("dead", healthy=False)
     alive = RecordingChannel("alive")
     dispatcher = build([dead, alive])
@@ -73,7 +73,7 @@ def test_one_notification_per_course_per_run_by_default():
     assert len(channel.sent) == 1
 
 
-def test_the_cap_is_per_course_not_global():
+def test_cap_is_per_course():
     channel = RecordingChannel()
     dispatcher = build([channel])
 
@@ -83,7 +83,7 @@ def test_the_cap_is_per_course_not_global():
     assert [n.course_code.value for n in channel.sent] == ["IN5170", "IN5020"]
 
 
-def test_the_cap_can_be_raised():
+def test_cap_can_be_raised():
     channel = RecordingChannel()
     clock = FakeClock()
     config = AppConfig().notify
@@ -97,7 +97,7 @@ def test_the_cap_can_be_raised():
     assert len(channel.sent) == 3
 
 
-def test_the_enrolment_outcome_always_gets_through():
+def test_enrolment_outcome_always_delivered():
     channel = RecordingChannel()
     dispatcher = build([channel])
 
@@ -118,7 +118,7 @@ def test_the_enrolment_outcome_always_gets_through():
     ]
 
 
-def test_total_blackout_escalates_to_the_fallback():
+def test_total_blackout_escalates_to_fallback():
     dead = RecordingChannel("dead", healthy=False)
     fallback = RecordingChannel("fallback")
     dispatcher = build([dead], fallback=fallback)
@@ -128,7 +128,7 @@ def test_total_blackout_escalates_to_the_fallback():
     assert len(fallback.sent) == 1
 
 
-def test_notifications_carry_an_emoji_so_every_channel_shows_one():
+def test_notifications_carry_emoji():
     channel = RecordingChannel()
     dispatcher = build([channel])
 
@@ -138,7 +138,7 @@ def test_notifications_carry_an_emoji_so_every_channel_shows_one():
     assert "IN5170" in channel.sent[0].title
 
 
-def test_the_emoji_can_be_turned_off():
+def test_emoji_can_be_turned_off():
     channel = RecordingChannel()
     config = AppConfig().notify
     config.use_emoji = False
@@ -149,7 +149,7 @@ def test_the_emoji_can_be_turned_off():
     assert channel.sent[0].title.startswith("Ledig plass")
 
 
-def test_the_emoji_never_changes_how_notifications_are_deduped():
+def test_emoji_never_changes_dedupe_key():
     channel = RecordingChannel()
     clock = FakeClock()
     dispatcher = build([channel], clock=clock)
